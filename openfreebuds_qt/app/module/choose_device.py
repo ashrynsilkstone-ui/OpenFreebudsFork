@@ -66,6 +66,15 @@ class OfbQtChooseDeviceModule(Ui_OfbQtDeviceSelectModule, OfbQtCommonModule):
             if state == self.ofb.STATE_FAILED else
             self.tr("Connect your headphones in your system Bluetooth settings, then select them below. "
                     "For a renamed device, choose the matching FreeBuds profile."))
+        if state == self.ofb.STATE_FAILED:
+            code = await self.ofb.get_property("connection", "error_code", "")
+            if code == "10013":
+                self.status.setText(self.tr(
+                    "Windows rejected Bluetooth authentication (error 10013). Remove your headphones "
+                    "from Windows Bluetooth settings and pair them again, then retry here."))
+            elif code:
+                self.status.setText(self.tr("Could not open the Bluetooth control channel (error %1). "
+                                           "Select your headphones below to retry.").replace("%1", code))
         self.refresh_list_button.setEnabled(False)
         try:
             results = await bt_list_devices()

@@ -29,12 +29,16 @@ References: [Microsoft device-information properties](https://learn.microsoft.co
 
 Local validation on Windows 11, Python 3.14.7 and PyQt 6.12.1:
 
-- `python -m pytest -q`: 37 passed, 1 skipped (macOS-only tests).
+- `python -m pytest -q`: 40 passed, 1 skipped (macOS-only tests).
 - Real Windows discovery: FreeBuds Pro 4 enumerated successfully and the saved device reported connected, after reproducing the previous `NoneType` failure.
 - Full Qt window smoke test: connected and disconnected navigation, hide/reopen, subscriber cleanup and rendered German listening pages.
 - PyInstaller portable Windows build and packaged `--help` import/start smoke test.
 
-End-to-end writes to physical headphones were not verified: the local test environment denied opening the Bluetooth RFCOMM socket with WinError 10013. Detection success does not establish that ANC/EQ commands have reached the headphones. Test those controls on the normal Windows desktop before treating this as a hardware-validated release.
+End-to-end writes to physical headphones were not verified: opening the Bluetooth RFCOMM connection failed with WinError 10013. Microsoft's Bluetooth-specific documentation identifies this error as authentication failure. Detection success does not establish that ANC/EQ commands have reached the headphones. Re-pair the headphones with Windows and test those controls before treating this as a hardware-validated release.
+
+Startup failures now retain the original Windows error code and show a specific authentication/re-pairing message for 10013. Failed connections close their sockets before the next retry. Health reports remain available even if the receive task has never started.
+
+Reference: [Microsoft Bluetooth connection error codes](https://learn.microsoft.com/en-us/windows/win32/bluetooth/bluetooth-and-connect).
 
 ## Try on Windows
 

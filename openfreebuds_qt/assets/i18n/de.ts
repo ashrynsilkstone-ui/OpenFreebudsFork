@@ -1416,6 +1416,14 @@
         <source>The Bluetooth control channel could not be opened. Select your headphones below to retry. Close other headset control apps if they are using the connection.</source>
         <translation>Der Bluetooth-Steuerkanal konnte nicht geöffnet werden. Wähle deine Kopfhörer unten aus, um es erneut zu versuchen. Schließe andere Kopfhörer-Apps, falls sie die Verbindung verwenden.</translation>
     </message>
+    <message>
+        <source>Windows rejected Bluetooth authentication (error 10013). Remove your headphones from Windows Bluetooth settings and pair them again, then retry here.</source>
+        <translation>Windows hat die Bluetooth-Authentifizierung abgelehnt (Fehler 10013). Entferne die Kopfhörer in den Windows-Bluetooth-Einstellungen und kopple sie erneut. Versuche es anschließend hier noch einmal.</translation>
+    </message>
+    <message>
+        <source>Could not open the Bluetooth control channel (error %1). Select your headphones below to retry.</source>
+        <translation>Der Bluetooth-Steuerkanal konnte nicht geöffnet werden (Fehler %1). Wähle deine Kopfhörer unten aus, um es erneut zu versuchen.</translation>
+    </message>
 </context>
 <context>
     <name>OfbQtNoiseControlModule</name>

@@ -112,7 +112,8 @@ async def test_window_navigation_and_subscriptions_survive_disconnect_and_reopen
     monkeypatch.setattr(config_module, "CONFIG_PATH", tmp_path / "settings.json")
     monkeypatch.setattr(OfbQtConfigParser, "instance", None)
     monkeypatch.setattr(ConfigLock, "owned", True)
-    monkeypatch.setattr(choose_module, "bt_list_devices", AsyncMock(return_value=[]))
+    monkeypatch.setattr(choose_module, "bt_list_devices", AsyncMock(return_value=[
+        {"name": "HUAWEI FreeBuds Pro 4", "address": "test-address", "connected": True}]))
     monkeypatch.setattr(ui_module, "is_run_at_boot", lambda: False)
     ofb = IOpenFreebuds()
     ofb.get_state = AsyncMock(return_value=ofb.STATE_DISCONNECTED)
@@ -125,6 +126,12 @@ async def test_window_navigation_and_subscriptions_survive_disconnect_and_reopen
     window.show()
     await asyncio.sleep(.05)
     assert window.tabs.active_tab is window.device_picker_entry
+    ofb.get_state.return_value = ofb.STATE_FAILED
+    ofb.get_property.side_effect = lambda group, prop=None, fallback=None: "10013" if group == "connection" else fallback
+    await window.device_picker_entry.content._update_list()
+    assert "10013" in window.device_picker_entry.content.status.text()
+    ofb.get_state.return_value = ofb.STATE_DISCONNECTED
+    ofb.get_property.side_effect = None
     assert not window.noise_entry.list_item.isHidden()
     assert len(ofb._callbacks) == 1
     window.hide()
