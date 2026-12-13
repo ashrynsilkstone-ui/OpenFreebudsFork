@@ -7,7 +7,6 @@ from PyQt6.QtWidgets import QApplication
 from qasync import asyncSlot
 
 from openfreebuds import OfbEventKind, IOpenFreebuds
-from openfreebuds.utils import reverse_dict
 from openfreebuds_qt.designer.main_window import Ui_OfbMainWindowDesign
 from openfreebuds_qt.generic import IOfbQtApplication
 from openfreebuds_qt.qt_i18n import get_anc_level_names
@@ -38,11 +37,13 @@ class OfbQtDeviceControlViewHelper:
         self.ui.anc_on.clicked.connect(self.set_anc_on)
         self.ui.anc_off.clicked.connect(self.set_anc_off)
         self.ui.anc_awr.clicked.connect(self.set_anc_awr)
-        self.ui.anc_level.currentTextChanged.connect(self.set_anc_level)
+        self.ui.anc_level.currentIndexChanged.connect(self.set_anc_level)
         self.ui.control_root.setVisible(False)
 
-    def set_anc_level(self, value):
-        code = reverse_dict(self.anc_level_option_names).get(value)
+    def set_anc_level(self, index):
+        code = self.ui.anc_level.itemData(index)
+        if code is None:
+            return
         self._task = asyncio.create_task(
             self.ofb.set_property("anc", "level", code)
         )
@@ -65,7 +66,7 @@ class OfbQtDeviceControlViewHelper:
     async def update_ui(self, event: OfbCoreEvent):
         force_render = False
 
-        if event.kind_match(OfbEventKind.STATE_CHANGED):
+        if event.kind_in([OfbEventKind.STATE_CHANGED, OfbEventKind.DEVICE_CHANGED]):
             state = await self.ofb.get_state()
             visible = state == IOpenFreebuds.STATE_CONNECTED
             self.ui.control_root.setVisible(visible)
@@ -92,20 +93,25 @@ class OfbQtDeviceControlViewHelper:
                 self.ui.anc_level.setVisible(False)
 
     async def _update_anc(self, anc: dict):
-        mode = anc["mode"]
+        mode = anc.get("mode")
+        options = anc.get("mode_options", "normal,cancellation,awareness").split(",")
+        self.ui.anc_on.setVisible("cancellation" in options)
+        self.ui.anc_awr.setVisible("awareness" in options)
+        self.ui.anc_off.setVisible("normal" in options)
         self.ui.anc_on.setChecked(mode == "cancellation")
         self.ui.anc_awr.setChecked(mode == "awareness")
         self.ui.anc_off.setChecked(mode == "normal")
 
         level = anc.get("level", None)
-        self.ui.anc_level.setVisible(level is not None)
-        if level is not None:
-            options = anc["level_options"].split(",")
+        options = [opt for opt in anc.get("level_options", "").split(",") if opt]
+        show_level = level is not None and bool(options) and mode in ("cancellation", "awareness")
+        self.ui.anc_level.setVisible(show_level)
+        if show_level:
             with blocked_signals(self.ui.anc_level):
                 self.ui.anc_level.clear()
                 for opt_code in options:
-                    self.ui.anc_level.addItem(self.anc_level_option_names.get(opt_code, str(opt_code)))
-                self.ui.anc_level.setCurrentText(self.anc_level_option_names.get(level, str(level)))
+                    self.ui.anc_level.addItem(self.anc_level_option_names.get(opt_code, str(opt_code)), opt_code)
+                self.ui.anc_level.setCurrentIndex(self.ui.anc_level.findData(level))
 
     async def _update_battery(self, battery: dict):
         is_tws = "case" in battery

@@ -58,6 +58,9 @@ class OfbTrayIcon(IOfbTrayIcon):
 
     @asyncSlot(QSystemTrayIcon.ActivationReason)
     async def _on_click(self, reason):
+        if reason == self.ActivationReason.DoubleClick:
+            self.ctx.main_window.bring_to_front()
+            return
         if (
             reason == self.ActivationReason.Trigger
             and await self.ofb.get_state() == self.ofb.STATE_CONNECTED
@@ -158,9 +161,7 @@ class OfbTrayIcon(IOfbTrayIcon):
 
     def _on_battery_click(self, reason):
         if reason == self.ActivationReason.Trigger:
-            self.ctx.main_window.show()
-            self.ctx.main_window.raise_()
-            self.ctx.main_window.activateWindow()
+            self.ctx.main_window.bring_to_front()
 
     async def _get_tooltip_text(self, event: OfbCoreEvent):
         """
@@ -302,8 +303,7 @@ class OfbTrayIcon(IOfbTrayIcon):
                     event = OfbCoreEvent(kind, *args)
 
                     if event.kind_match(OfbEventKind.QT_BRING_SETTINGS_UP):
-                        self.ctx.main_window.show()
-                        self.ctx.main_window.activateWindow()
+                        self.ctx.main_window.bring_to_front()
 
                     if event.kind_match(OfbEventKind.STATE_CHANGED) and args[0] == IOpenFreebuds.STATE_DESTROYED:
                         raise OfbServerDeadError("Server going to exit")

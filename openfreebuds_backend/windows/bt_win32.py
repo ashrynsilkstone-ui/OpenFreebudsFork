@@ -9,6 +9,7 @@ from winsdk.windows.devices.bluetooth import BluetoothDevice
 from winsdk.windows.devices.enumeration import DeviceInformation, DeviceInformationKind
 # noinspection PyUnresolvedReferences,PyPackageRequirements
 from winsdk.windows.networking import HostName
+from winsdk.windows.foundation import IPropertyValue
 
 from openfreebuds_backend.exception import OfbBackendDependencyMissingError
 
@@ -24,10 +25,14 @@ async def bt_is_connected(address):
     try:
         host_name = HostName(address)
         bt_device = await BluetoothDevice.from_host_name_async(host_name)
-        return bt_device.connection_status
+        if bt_device is not None:
+            return bool(bt_device.connection_status)
     except OSError:
-        log.info("Got OSError, looks like Bluetooth isn't available")
-        return False
+        log.info("Cannot open BluetoothDevice; checking association endpoint status")
+    # Some Windows installations enumerate endpoints but return None from both
+    # BluetoothDevice factories. The AEP property bag still reports their status.
+    return any(device["address"].casefold() == address.casefold() and device["connected"]
+               for device in await bt_list_devices())
 
 
 async def bt_connect(address):
@@ -71,22 +76,35 @@ async def bt_disconnect(address):
 
 async def bt_list_devices():
     out = []
+    address_key = "System.Devices.Aep.DeviceAddress"
+    connected_key = "System.Devices.Aep.IsConnected"
     try:
         selector = BluetoothDevice.get_device_selector_from_pairing_state(True)
-        devices = await DeviceInformation.find_all_async(selector, [], DeviceInformationKind.DEVICE)
+        devices = await DeviceInformation.find_all_async(
+            selector, [address_key, connected_key], DeviceInformationKind.ASSOCIATION_ENDPOINT)
     except OSError:
         return []
 
     for a in devices:
         try:
-            bt_device = await BluetoothDevice.from_id_async(a.id)
+            # Opening each BluetoothDevice can return None even for a connected
+            # headset. Read the documented AEP properties instead.
+            raw_address = a.properties.get(address_key)
+            if raw_address is None:
+                continue
+            address = IPropertyValue._from(raw_address).get_string()
+            if not address:
+                continue
+            raw_connected = a.properties.get(connected_key)
+            connected = (IPropertyValue._from(raw_connected).get_boolean()
+                         if raw_connected is not None else False)
             out.append({
-                "name": bt_device.name,
-                "address": bt_device.host_name.raw_name[1:-1],
-                "connected": bt_device.connection_status
+                "name": a.name,
+                "address": address,
+                "connected": connected,
             })
-        except OSError:
-            pass
+        except (OSError, TypeError, ValueError):
+            log.debug("Skipping unavailable Bluetooth association endpoint", exc_info=True)
 
     return out
 

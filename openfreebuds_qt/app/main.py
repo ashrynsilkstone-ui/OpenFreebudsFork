@@ -12,6 +12,8 @@ from openfreebuds import IOpenFreebuds, OfbEventKind
 from openfreebuds.utils.logger import create_logger
 from openfreebuds_qt.app.dialog.manual_connect import OfbQtManualConnectDialog
 from openfreebuds_qt.app.dialog.rpc_config import OfbQtRpcConfig
+from openfreebuds_qt.app.appearance import apply_appearance
+from openfreebuds_qt.app.module.noise_control import OfbQtNoiseControlModule
 from openfreebuds_qt.app.helper import OfbQtSettingsTabHelper
 from openfreebuds_qt.app.helper.device_control_view_helper import OfbQtDeviceControlViewHelper
 from openfreebuds_qt.app.helper.update_widget_helper import OfbQtUpdateWidgetHelper
@@ -20,7 +22,7 @@ from openfreebuds_qt.app.module import OfbQtAboutModule, OfbQtSoundQualityModule
     OfbQtDeviceInfoModule, OfbQtCommonModule, OfbQtChooseDeviceModule, OfbQtUiSettingsModule, OfbQtAutomationModule
 from openfreebuds_qt.config import ConfigLock, OfbQtConfigParser
 from openfreebuds_qt.app.module.tray_battery import OfbQtTrayBatteryModule
-from openfreebuds_qt.constants import ASSETS_PATH, LINK_RPC_HELP, LINK_WEBSITE_HELP, WIN32_BODY_STYLE
+from openfreebuds_qt.constants import ASSETS_PATH, LINK_RPC_HELP, LINK_WEBSITE_HELP
 from openfreebuds_qt.designer.main_window import Ui_OfbMainWindowDesign
 from openfreebuds_qt.generic import IOfbQtApplication, IOfbMainWindow
 from openfreebuds_qt.utils import qt_error_handler, OfbCoreEvent, OfbQtReportTool, get_img_colored
@@ -41,8 +43,7 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
 
         # Win32 staff
         self.setWindowIcon(QIcon(str(ASSETS_PATH / "pw.mmk.OpenFreebuds.png")))
-        if sys.platform == "win32":
-            self.body_content.setStyleSheet(WIN32_BODY_STYLE)
+        apply_appearance(self)
 
         # Extras button
         self.extra_options_button.setIcon(
@@ -68,15 +69,19 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
         self._ui_modules: list[OfbQtCommonModule] = []
 
         # Header section
+        self.device_picker_entry = None
         if self.ctx.ofb.role == "standalone":
-            self._attach_module(self.tr("Select device"), OfbQtChooseDeviceModule(self.tabs.root, self.ctx))
+            self.device_picker_entry = self._attach_module(
+                self.tr("Select device"), OfbQtChooseDeviceModule(self.tabs.root, self.ctx))
 
         # Device-related modules
-        self.device_section = self.tabs.add_section("")
+        self.device_section = self.tabs.add_section(self.tr("Your headphones"))
+        self.noise_entry = self._attach_module(
+            self.tr("Noise control"), OfbQtNoiseControlModule(self.tabs.root, self.ctx))
+        self._attach_module(self.tr("Equalizer & sound"), OfbQtSoundQualityModule(self.tabs.root, self.ctx))
         self._attach_module(self.tr("Device info"), OfbQtDeviceInfoModule(self.tabs.root, self.ctx))
         self._attach_module(self.tr("Dual-connect"), OfbQtDualConnectModule(self.tabs.root, self.ctx))
         self._attach_module(self.tr("Gestures"), OfbQtGesturesModule(self.tabs.root, self.ctx))
-        self._attach_module(self.tr("Sound quality"), OfbQtSoundQualityModule(self.tabs.root, self.ctx))
         self._attach_module(self.tr("Other settings"), OfbQtDeviceOtherSettingsModule(self.tabs.root, self.ctx))
 
         # App-related modules
@@ -92,7 +97,8 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
         self._attach_module(self.tr("About…"), OfbQtAboutModule(self.tabs.root, self.ctx))
 
         # Finish
-        self.default_tab = 2, 0
+        self.default_tab = (0, 0) if self.device_picker_entry else (2, 0)
+        self._was_connected = False
         self.tabs.finalize_list()
         self.tabs.set_active_tab(*self.default_tab)
 
@@ -176,6 +182,7 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
         entry = self.tabs.add_tab(label, module)
         self._ui_modules.append(module)
         module.list_item = entry.list_item
+        return entry
 
     async def boot(self):
         async with qt_error_handler("OfbQtMain_Boot", self.ctx):
@@ -186,7 +193,10 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
             visible = await self.ofb.get_state() == IOpenFreebuds.STATE_CONNECTED
             self._device_section_set_visible(visible)
 
-        await self.control_view.update_ui(event)
+        try:
+            await self.control_view.update_ui(event)
+        except Exception:
+            log.exception("Failed to update device summary")
 
         for mod in self._ui_modules:
             try:
@@ -204,23 +214,29 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
             member_id = await self.ctx.ofb.subscribe()
             log.info(f"Settings UI update loop started, member_id={member_id}")
 
-            # First-time force update everything
-            await self._update_ui(OfbCoreEvent(None))
-            self.check_updates_action.setEnabled(self.ctx.updater_service.updater is not None)
-            self.update_view.update_widget()
-
             try:
+                # Include initial rendering in cleanup: discovery may still be
+                # running when the user hides and reopens the window.
+                await self._update_ui(OfbCoreEvent(None))
+                self.check_updates_action.setEnabled(self.ctx.updater_service.updater is not None)
+                self.update_view.update_widget()
                 while True:
                     kind, *args = await self.ofb.wait_for_event(member_id)
                     await self._update_ui(OfbCoreEvent(kind, *args))
             except asyncio.CancelledError:
+                pass
+            finally:
                 await self.ofb.unsubscribe(member_id)
                 log.info("Settings UI update loop finished")
 
     def _device_section_set_visible(self, visible):
-        self.device_section.set_visible(visible)
-        if not visible and self.tabs.active_tab.section == self.device_section:
+        # Keep the listening pages discoverable even when a device disconnects.
+        # Their empty states explain why controls are currently unavailable.
+        if visible and not self._was_connected:
+            self.tabs.set_active_tab(self.device_section.index, 0)
+        elif not visible and self._was_connected and self.device_picker_entry:
             self.tabs.set_active_tab(*self.default_tab)
+        self._was_connected = visible
 
     def closeEvent(self, e):
         if self.isVisible():
@@ -235,7 +251,8 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
 
     def showEvent(self, e):
         e.accept()
-        self._ui_update_task = asyncio.create_task(self._update_loop())
+        if self._ui_update_task is None or self._ui_update_task.done():
+            self._ui_update_task = asyncio.create_task(self._update_loop())
 
     def hideEvent(self, e):
         e.accept()

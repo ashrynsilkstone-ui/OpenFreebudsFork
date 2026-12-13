@@ -8,13 +8,17 @@ jobs:
     steps:
       - uses: pdm-project/setup-pdm@v4
         with:
-            python-version: 3.12.8
+            python-version: '3.14'
       - name: Install Just
         run: choco install -y just
       - uses: actions/checkout@v6
       - run: just prepare
       - run: just --evaluate
       - run: just bump_version_git build win32_portable
+      - name: Run regression tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: pdm run pytest -q
       - name: Upload portable
         uses: actions/upload-artifact@v4
         with:
@@ -29,7 +33,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: pdm-project/setup-pdm@v4
         with:
-            python-version: 3.13
+            python-version: '3.14'
             cache: true
       - name: Install Just
         run: pip install -U --break-system-packages rust-just
@@ -39,6 +43,8 @@ jobs:
         run: just deps_debian prepare
       - run: just --evaluate
       - run: just test
+        env:
+          QT_QPA_PLATFORM: offscreen
       - run: just bump_version_git build debian
       - name: Upload bundle
         uses: actions/upload-artifact@v4

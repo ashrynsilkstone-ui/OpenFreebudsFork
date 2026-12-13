@@ -1,9 +1,10 @@
 # -*- mode: python ; coding: utf-8 -*-
+from pathlib import Path
 
 
 a = Analysis(
     ["..\\..\\openfreebuds_qt\\launcher.py"],
-    pathex=[],
+    pathex=[str(Path(SPECPATH).parent.parent)],
     binaries=[],
     datas=[
         ('..\\..\\openfreebuds\\assets', 'openfreebuds\\assets'),
@@ -18,7 +19,7 @@ a = Analysis(
     win_private_assemblies=False,
     noarchive=False,
 )
-pyz = PYZ(a.pure, a.zipped_data)
+pyz = PYZ(a.pure)
 
 exe = EXE(
     pyz,
