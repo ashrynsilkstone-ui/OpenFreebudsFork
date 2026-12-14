@@ -3,8 +3,9 @@ from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QWidget
 
 
-# Huawei's 10-band custom EQ. Protocol gain values are tenths of a dB.
+# Legacy 10-band labels; the Pro 4 has its own frequency layout.
 EQ_FREQUENCIES = ("31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k")
+PRO4_EQ_FREQUENCIES = ("60", "125", "250", "500", "1k", "2k", "4k", "8k", "12k", "16k")
 
 
 class EqualizerCurve(QWidget):

@@ -26,7 +26,8 @@ def sound_device(rows):
              "equalizer_max_custom_modes": "3", "equalizer_saved": "true"}
     async def get(group, prop=None, fallback=None):
         return sound if prop is None else sound.get(prop, fallback)
-    return SimpleNamespace(get_property=get, set_property=AsyncMock()), sound
+    return SimpleNamespace(get_property=get, set_property=AsyncMock(),
+                           get_device_tags=AsyncMock(return_value=("HUAWEI FreeBuds Pro 4", "test"))), sound
 
 
 @pytest.mark.asyncio
@@ -36,7 +37,9 @@ async def test_equalizer_variable_bands_and_no_writes_during_refresh(app):
     page.list_item = QWidget()
     await page.update_ui(OfbCoreEvent(None))
     assert len(page._eq_rows) == 10
-    assert page._eq_rows[0].accessibleName() == "31 Hz"
+    assert [slider.accessibleName() for slider in page._eq_rows] == [
+        "60 Hz", "125 Hz", "250 Hz", "500 Hz", "1k Hz", "2k Hz",
+        "4k Hz", "8k Hz", "12k Hz", "16k Hz"]
     assert page._eq_values[0].value() == 0
     sound["equalizer_rows"] = json.dumps([10, -20, 0, 30, 0, 0])
     await page.update_ui(OfbCoreEvent(None))

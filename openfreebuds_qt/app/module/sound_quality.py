@@ -16,7 +16,7 @@ from openfreebuds_qt.utils import get_img_colored
 from openfreebuds_qt.utils.async_dialog import run_dialog_async
 from openfreebuds_qt.utils.core_event import OfbCoreEvent
 from openfreebuds_qt.utils.qt_utils import fill_combo_box, blocked_signals, qt_error_handler
-from openfreebuds_qt.app.widget.equalizer_curve import EqualizerCurve, EQ_FREQUENCIES
+from openfreebuds_qt.app.widget.equalizer_curve import EqualizerCurve, EQ_FREQUENCIES, PRO4_EQ_FREQUENCIES
 
 log = create_logger("OfbQtSoundQualityModule")
 
@@ -57,6 +57,8 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
         self._pending_rows = None
         self._write_task = None
         self._selected_preset = None
+        self._frequencies = EQ_FREQUENCIES
+        self._rendered_frequencies = None
 
         self.setupUi(self)
         self.layout().setContentsMargins(26, 24, 26, 24)
@@ -129,7 +131,7 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
         slider.setPageStep(10)
         slider.setTracking(False)
         slider.setMinimumHeight(135)
-        frequency = EQ_FREQUENCIES[i] if len(self._last_preset_data) == 10 else str(i + 1)
+        frequency = self._frequencies[i] if len(self._last_preset_data) == len(self._frequencies) else str(i + 1)
         name = f"{frequency} Hz" if len(self._last_preset_data) == 10 else self.tr("Band %1").replace("%1", str(i + 1))
         slider.setAccessibleName(name)
         label = QLabel(frequency, column)
@@ -155,7 +157,8 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
         value_box.valueChanged.connect(lambda value: slider.setValue(round(value * 10)))
 
     def _render_rows(self, rows):
-        if len(rows) != len(self._eq_rows):
+        if len(rows) != len(self._eq_rows) or self._rendered_frequencies != self._frequencies:
+            self._rendered_frequencies = self._frequencies
             for column in self._eq_columns:
                 self.custom_eq_rows_layout.removeWidget(column)
                 column.deleteLater()
@@ -209,6 +212,8 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
 
     async def update_ui(self, event: OfbCoreEvent):
         sound = await self.ofb.get_property("sound")
+        device_name, _ = await self.ofb.get_device_tags()
+        self._frequencies = PRO4_EQ_FREQUENCIES if device_name == "HUAWEI FreeBuds Pro 4" else EQ_FREQUENCIES
         self.eq_root.setVisible(True)
         self.eq_preset_box.setEnabled(sound is not None)
         if sound is None:
