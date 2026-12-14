@@ -1049,6 +1049,18 @@
         <source>Invalid preset file. Use an exported EQ curve with gains from -6 to +6 dB.</source>
         <translation>Ungültige Preset-Datei. Verwende eine exportierte EQ-Kurve mit Pegeln zwischen −6 und +6 dB.</translation>
     </message>
+    <message>
+        <source>Bass</source>
+        <translation>Bass</translation>
+    </message>
+    <message>
+        <source>Midrange</source>
+        <translation>Mitten</translation>
+    </message>
+    <message>
+        <source>Treble</source>
+        <translation>Höhen</translation>
+    </message>
 </context><context>
     <name>OfbQtTrayBatteryModule</name>
     <message>
@@ -1494,6 +1506,22 @@
     <message>
         <source>Could not change noise control. Check the connection and try again.</source>
         <translation>Die Geräuschsteuerung konnte nicht geändert werden. Prüfe die Verbindung und versuche es erneut.</translation>
+    </message>
+    <message>
+        <source>Noise cancelling is active. Choose an available intensity below.</source>
+        <translation>Die Geräuschunterdrückung ist aktiv. Wähle unten eine verfügbare Intensität.</translation>
+    </message>
+    <message>
+        <source>Awareness is active. Available options are shown below.</source>
+        <translation>Der Transparenzmodus ist aktiv. Verfügbare Optionen findest du unten.</translation>
+    </message>
+    <message>
+        <source>Noise cancelling is active.</source>
+        <translation>Die Geräuschunterdrückung ist aktiv.</translation>
+    </message>
+    <message>
+        <source>Awareness is active.</source>
+        <translation>Der Transparenzmodus ist aktiv.</translation>
     </message>
 </context>
 <context>

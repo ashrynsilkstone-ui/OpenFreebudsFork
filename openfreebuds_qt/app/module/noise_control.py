@@ -68,9 +68,8 @@ class OfbQtNoiseControlModule(OfbQtCommonModule):
             button.setVisible(code in options)
             button.setChecked(code == self._mode)
         descriptions = {
-            "cancellation": self.tr("Noise cancelling is active. Dynamic adapts automatically; "
-                                   "Comfortable, Normal and Ultra use a fixed intensity."),
-            "awareness": self.tr("Awareness is active. Voice boost makes nearby speech easier to hear."),
+            "cancellation": self.tr("Noise cancelling is active."),
+            "awareness": self.tr("Awareness is active."),
             "normal": self.tr("Noise control is off. Choose a listening mode above to enable it."),
         }
         self.description.setText(descriptions.get(self._mode, self.tr("Waiting for device status…")))
@@ -101,6 +100,9 @@ class OfbQtNoiseControlModule(OfbQtCommonModule):
         if self._busy:
             return
         self._busy = True
+        # Keep the device-confirmed selection visible until the write succeeds.
+        for code, button in self.mode_buttons.items():
+            button.setChecked(code == self._mode)
         self.mode_group.setEnabled(False)
         self.level_group.setEnabled(False)
         self.error.clear()

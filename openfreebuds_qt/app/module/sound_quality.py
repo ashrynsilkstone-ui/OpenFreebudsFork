@@ -4,7 +4,7 @@ import json
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (QSlider, QMenu, QInputDialog, QMessageBox, QFileDialog,
-                            QWidget, QVBoxLayout, QLabel, QPushButton, QDoubleSpinBox)
+                            QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QDoubleSpinBox)
 from qasync import asyncSlot
 
 from openfreebuds.exceptions import OfbTooManyItemsError
@@ -78,9 +78,16 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
         self.curve.setFixedHeight(115)
         self.custom_eq.layout().setSpacing(8)
         self.custom_eq.layout().insertWidget(0, self.curve)
-        self.band_hint = QLabel(self.tr("Bass                          Midrange                          Treble"), self)
-        self.band_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.custom_eq.layout().insertWidget(1, self.band_hint)
+        band_hint = QWidget(self.custom_eq)
+        band_layout = QHBoxLayout(band_hint)
+        band_layout.setContentsMargins(0, 0, 0, 0)
+        for title, alignment in ((self.tr("Bass"), Qt.AlignmentFlag.AlignLeft),
+                                 (self.tr("Midrange"), Qt.AlignmentFlag.AlignCenter),
+                                 (self.tr("Treble"), Qt.AlignmentFlag.AlignRight)):
+            label = QLabel(title, band_hint)
+            label.setAlignment(alignment)
+            band_layout.addWidget(label, 1)
+        self.custom_eq.layout().insertWidget(1, band_hint)
         self.flat_button = QPushButton(self.tr("Reset all bands to 0 dB"), self.custom_eq)
         self.flat_button.clicked.connect(self.on_flat)
         self.custom_eq.layout().insertWidget(3, self.flat_button)
@@ -206,6 +213,7 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
         self.eq_preset_box.setEnabled(sound is not None)
         if sound is None:
             self.custom_eq.setVisible(False)
+            self.save_panel.setVisible(False)
             self.sq_root.setVisible(False)
             self.custom_edit_button.setVisible(False)
             self.eq_hint.setText(self.tr("Connect your headphones to load equalizer presets."))
