@@ -32,3 +32,15 @@ class OfbDriverHuaweiPro3(OfbDriverHuaweiGeneric):
             OfbHuaweiLowLatencyPreferenceHandler(),
             OfbHuaweiEqualizerPresetHandler(w_custom=True),
         ]
+
+
+class OfbDriverHuaweiPro4(OfbDriverHuaweiPro3):
+    """Pro 4 preset names confirmed by a device owner."""
+    def __init__(self, address):
+        super().__init__(address)
+        self.handlers[-1] = OfbHuaweiEqualizerPresetHandler(
+            w_custom=True, w_known_presets={
+                5: "equalizer_preset_pro4_standard",
+                11: "equalizer_preset_pro4_balanced",
+                12: "equalizer_preset_pro4_classical",
+            })

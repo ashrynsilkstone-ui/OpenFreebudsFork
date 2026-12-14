@@ -20,6 +20,9 @@
     </message>
 </context><context>
     <name>EqPresetName</name>
+    <message><source>Standard</source><translation>Standard</translation></message>
+    <message><source>Balanced</source><translation>Ausgeglichen</translation></message>
+    <message><source>Classical</source><translation>Klassisch</translation></message>
     <message>
         <location filename="../../qt_i18n.py" line="16" />
         <source>Default</source>
