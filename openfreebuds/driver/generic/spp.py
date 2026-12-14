@@ -21,7 +21,7 @@ class OfbDriverSppGeneric(OfbDriverGeneric):
     async def get_health_report(self):
         return {
             **(await super().get_health_report()),
-            "recv_task_alive": not self.__task_recv.done(),
+            "recv_task_alive": self.__task_recv is not None and not self.__task_recv.done(),
         }
 
     async def start(self):
@@ -31,11 +31,15 @@ class OfbDriverSppGeneric(OfbDriverGeneric):
                 self._spp_service_port,
                 connect_delay=self._spp_connect_delay,
             )
-        except (ConnectionResetError, ConnectionRefusedError, ConnectionAbortedError, OSError, ValueError):
-            raise FbStartupError("Driver startup failed")
+        except (ConnectionResetError, ConnectionRefusedError, ConnectionAbortedError, OSError, ValueError) as error:
+            code = getattr(error, "winerror", None) or getattr(error, "errno", None)
+            await self.put_property("connection", "error_code", str(code) if code is not None else "")
+            detail = f"{type(error).__name__}, code {code}" if code is not None else type(error).__name__
+            raise FbStartupError(f"Driver startup failed ({detail})") from error
 
         self.__task_recv = asyncio.create_task(self._loop_recv(reader))
         self._writer = writer
+        await self.put_property("connection", "error_code", "")
         self.started = True
         log.info("Started")
 

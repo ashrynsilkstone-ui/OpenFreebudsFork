@@ -37,6 +37,9 @@ class OfbQtDeviceAutoSelect:
                 await asyncio.sleep(10)
             except asyncio.CancelledError:
                 break
+            except Exception:
+                log.exception("Device discovery failed; will retry")
+                await asyncio.sleep(10)
 
         log.info("AutoSetup handler exited")
 

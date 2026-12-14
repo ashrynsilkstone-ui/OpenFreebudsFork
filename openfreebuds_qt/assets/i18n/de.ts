@@ -20,6 +20,9 @@
     </message>
 </context><context>
     <name>EqPresetName</name>
+    <message><source>Standard</source><translation>Standard</translation></message>
+    <message><source>Balanced</source><translation>Ausgeglichen</translation></message>
+    <message><source>Classical</source><translation>Klassisch</translation></message>
     <message>
         <location filename="../../qt_i18n.py" line="16" />
         <source>Default</source>
@@ -55,7 +58,7 @@
     <message>
         <location filename="../../qt_i18n.py" line="6" />
         <source>Comfortable</source>
-        <translation>Bequem</translation>
+        <translation>Komfort</translation>
     </message>
     <message>
         <location filename="../../qt_i18n.py" line="7" />
@@ -65,7 +68,7 @@
     <message>
         <location filename="../../qt_i18n.py" line="8" />
         <source>Ultra</source>
-        <translation>Extrem</translation>
+        <translation>Ultra</translation>
     </message>
     <message>
         <location filename="../../qt_i18n.py" line="9" />
@@ -801,6 +804,18 @@
         <source>Exit OpenFreebuds</source>
         <translation>OpenFreebuds beenden</translation>
     </message>
+    <message>
+        <source>Your headphones</source>
+        <translation>Deine Kopfhörer</translation>
+    </message>
+    <message>
+        <source>Noise control</source>
+        <translation>Geräuschsteuerung</translation>
+    </message>
+    <message>
+        <source>Equalizer &amp; sound</source>
+        <translation>Equalizer &amp; Klang</translation>
+    </message>
 </context><context>
     <name>OfbQtManualConnectDialog</name>
     <message>
@@ -976,6 +991,78 @@
         <location filename="../../designer/sound_quality.ui" line="0" />
         <source>Save</source>
         <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Equalizer &amp; sound</source>
+        <translation>Equalizer &amp; Klang</translation>
+    </message>
+    <message>
+        <source>Manage presets</source>
+        <translation>Presets verwalten</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Verwerfen</translation>
+    </message>
+    <message>
+        <source>Restore the saved preset</source>
+        <translation>Das gespeicherte Preset wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Prefer higher-quality codecs when supported by your Bluetooth driver.</source>
+        <translation>Hochwertigere Codecs bevorzugen, sofern dein Bluetooth-Treiber sie unterstützt.</translation>
+    </message>
+    <message>
+        <source>Prefer a stable connection and efficient audio codecs.</source>
+        <translation>Eine stabile Verbindung und effiziente Audio-Codecs bevorzugen.</translation>
+    </message>
+    <message>
+        <source>Bass                          Midrange                          Treble</source>
+        <translation>Bass                          Mitten                          Höhen</translation>
+    </message>
+    <message>
+        <source>Reset all bands to 0 dB</source>
+        <translation>Alle Bänder auf 0 dB setzen</translation>
+    </message>
+    <message>
+        <source>Choose a preset, or create one to adjust individual frequency bands.</source>
+        <translation>Wähle ein Preset oder erstelle ein eigenes, um einzelne Frequenzbänder anzupassen.</translation>
+    </message>
+    <message>
+        <source>Connect your headphones to load equalizer presets.</source>
+        <translation>Verbinde deine Kopfhörer, um Equalizer-Presets zu laden.</translation>
+    </message>
+    <message>
+        <source>Band %1</source>
+        <translation>Band %1</translation>
+    </message>
+    <message>
+        <source>Gain at %1</source>
+        <translation>Pegel bei %1</translation>
+    </message>
+    <message>
+        <source>Could not apply the equalizer. Check the connection and try again.</source>
+        <translation>Der Equalizer konnte nicht angewendet werden. Prüfe die Verbindung und versuche es erneut.</translation>
+    </message>
+    <message>
+        <source>The device returned an unsupported equalizer curve.</source>
+        <translation>Das Gerät hat eine nicht unterstützte Equalizer-Kurve gemeldet.</translation>
+    </message>
+    <message>
+        <source>Invalid preset file. Use an exported EQ curve with gains from -6 to +6 dB.</source>
+        <translation>Ungültige Preset-Datei. Verwende eine exportierte EQ-Kurve mit Pegeln zwischen −6 und +6 dB.</translation>
+    </message>
+    <message>
+        <source>Bass</source>
+        <translation>Bass</translation>
+    </message>
+    <message>
+        <source>Midrange</source>
+        <translation>Mitten</translation>
+    </message>
+    <message>
+        <source>Treble</source>
+        <translation>Höhen</translation>
     </message>
 </context><context>
     <name>OfbQtTrayBatteryModule</name>
@@ -1302,4 +1389,149 @@
         <source>Enable low-latency mode</source>
         <translation>Schalte Niedriglatenzmodus ein</translation>
     </message>
-</context></TS>
+</context><context>
+    <name>OfbQtChooseDeviceModule</name>
+    <message>
+        <source>Your headphones</source>
+        <translation>Deine Kopfhörer</translation>
+    </message>
+    <message>
+        <source>Use selected device</source>
+        <translation>Ausgewähltes Gerät verwenden</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Verbunden</translation>
+    </message>
+    <message>
+        <source>Paired</source>
+        <translation>Gekoppelt</translation>
+    </message>
+    <message>
+        <source>No paired Bluetooth devices found. Pair your headphones in your system Bluetooth settings, then refresh; or enter a device manually.</source>
+        <translation>Keine gekoppelten Bluetooth-Geräte gefunden. Kopple deine Kopfhörer in den Bluetooth-Einstellungen des Systems und aktualisiere die Liste – oder gib ein Gerät manuell ein.</translation>
+    </message>
+    <message>
+        <source>Connect your headphones in your system Bluetooth settings, then select them below. For a renamed device, choose the matching FreeBuds profile.</source>
+        <translation>Verbinde deine Kopfhörer in den Bluetooth-Einstellungen des Systems und wähle sie unten aus. Wähle bei einem umbenannten Gerät das passende FreeBuds-Profil.</translation>
+    </message>
+    <message>
+        <source>Bluetooth discovery failed. Check Bluetooth and refresh the list.</source>
+        <translation>Die Bluetooth-Suche ist fehlgeschlagen. Prüfe Bluetooth und aktualisiere die Liste.</translation>
+    </message>
+    <message>
+        <source>Connected: %1</source>
+        <translation>Verbunden: %1</translation>
+    </message>
+    <message>
+        <source>Connecting to %1… You can select another device below.</source>
+        <translation>Verbindung mit %1 wird hergestellt… Unten kannst du ein anderes Gerät wählen.</translation>
+    </message>
+    <message>
+        <source>The Bluetooth control channel could not be opened. Select your headphones below to retry. Close other headset control apps if they are using the connection.</source>
+        <translation>Der Bluetooth-Steuerkanal konnte nicht geöffnet werden. Wähle deine Kopfhörer unten aus, um es erneut zu versuchen. Schließe andere Kopfhörer-Apps, falls sie die Verbindung verwenden.</translation>
+    </message>
+    <message>
+        <source>Windows rejected Bluetooth authentication (error 10013). Remove your headphones from Windows Bluetooth settings and pair them again, then retry here.</source>
+        <translation>Windows hat die Bluetooth-Authentifizierung abgelehnt (Fehler 10013). Entferne die Kopfhörer in den Windows-Bluetooth-Einstellungen und kopple sie erneut. Versuche es anschließend hier noch einmal.</translation>
+    </message>
+    <message>
+        <source>Could not open the Bluetooth control channel (error %1). Select your headphones below to retry.</source>
+        <translation>Der Bluetooth-Steuerkanal konnte nicht geöffnet werden (Fehler %1). Wähle deine Kopfhörer unten aus, um es erneut zu versuchen.</translation>
+    </message>
+</context>
+<context>
+    <name>OfbQtNoiseControlModule</name>
+    <message>
+        <source>Noise control</source>
+        <translation>Geräuschsteuerung</translation>
+    </message>
+    <message>
+        <source>Choose how much of the world you want to hear.</source>
+        <translation>Bestimme, wie viel du von deiner Umgebung hörst.</translation>
+    </message>
+    <message>
+        <source>Listening mode</source>
+        <translation>Hörmodus</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensität</translation>
+    </message>
+    <message>
+        <source>Noise cancelling is active. Dynamic adapts automatically; Comfortable, Normal and Ultra use a fixed intensity.</source>
+        <translation>Die Geräuschunterdrückung ist aktiv. Dynamisch passt sich automatisch an; Komfort, Normal und Ultra verwenden eine feste Intensität.</translation>
+    </message>
+    <message>
+        <source>Awareness is active. Voice boost makes nearby speech easier to hear.</source>
+        <translation>Der Transparenzmodus ist aktiv. Die Stimmverstärkung macht Gespräche in deiner Nähe besser hörbar.</translation>
+    </message>
+    <message>
+        <source>Noise control is off. Choose a listening mode above to enable it.</source>
+        <translation>Die Geräuschsteuerung ist aus. Wähle oben einen Hörmodus, um sie zu aktivieren.</translation>
+    </message>
+    <message>
+        <source>Noise cancelling</source>
+        <translation>Geräuschunterdrückung</translation>
+    </message>
+    <message>
+        <source>Reduce background noise</source>
+        <translation>Umgebungsgeräusche reduzieren</translation>
+    </message>
+    <message>
+        <source>Awareness</source>
+        <translation>Transparenz</translation>
+    </message>
+    <message>
+        <source>Hear your surroundings</source>
+        <translation>Die Umgebung hören</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Listen without noise control</source>
+        <translation>Ohne Geräuschsteuerung hören</translation>
+    </message>
+    <message>
+        <source>Connect your headphones to use noise control.</source>
+        <translation>Verbinde deine Kopfhörer, um die Geräuschsteuerung zu verwenden.</translation>
+    </message>
+    <message>
+        <source>Waiting for device status…</source>
+        <translation>Gerätestatus wird geladen…</translation>
+    </message>
+    <message>
+        <source>Awareness options</source>
+        <translation>Transparenzoptionen</translation>
+    </message>
+    <message>
+        <source>Could not change noise control. Check the connection and try again.</source>
+        <translation>Die Geräuschsteuerung konnte nicht geändert werden. Prüfe die Verbindung und versuche es erneut.</translation>
+    </message>
+    <message>
+        <source>Noise cancelling is active. Choose an available intensity below.</source>
+        <translation>Die Geräuschunterdrückung ist aktiv. Wähle unten eine verfügbare Intensität.</translation>
+    </message>
+    <message>
+        <source>Awareness is active. Available options are shown below.</source>
+        <translation>Der Transparenzmodus ist aktiv. Verfügbare Optionen findest du unten.</translation>
+    </message>
+    <message>
+        <source>Noise cancelling is active.</source>
+        <translation>Die Geräuschunterdrückung ist aktiv.</translation>
+    </message>
+    <message>
+        <source>Awareness is active.</source>
+        <translation>Der Transparenzmodus ist aktiv.</translation>
+    </message>
+</context>
+<context>
+    <name>EqualizerCurve</name>
+    <message>
+        <source>Equalizer band gain preview</source>
+        <translation>Vorschau der Equalizer-Bandpegel</translation>
+    </message>
+</context>
+</TS>

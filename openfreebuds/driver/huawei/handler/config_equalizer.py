@@ -46,6 +46,7 @@ class OfbHuaweiEqualizerPresetHandler(OfbDriverHandlerHuawei):
             w_extra_presets: Optional[list[tuple[int, str, str]]] = None,
             w_hide_custom_labels: Optional[list[str]] = None,
             w_raw_packets: Optional[dict[int, bytes]] = None,
+            w_known_presets: Optional[dict[int, str]] = None,
     ):
         """
         Equalizer configuration handler
@@ -65,6 +66,7 @@ class OfbHuaweiEqualizerPresetHandler(OfbDriverHandlerHuawei):
         self.w_create_options = w_create_options
         self.w_hide_custom_labels = w_hide_custom_labels or []
         self.w_raw_packets = w_raw_packets or {}
+        self.known_presets = {**KNOWN_BUILT_IN_PRESETS, **(w_known_presets or {})}
         self.w_options_predefined: bool = w_presets is not None
 
         self.changes_saved: bool = True
@@ -261,7 +263,7 @@ class OfbHuaweiEqualizerPresetHandler(OfbDriverHandlerHuawei):
         self.preset_data = []
         if not self.w_options_predefined and len(available_modes) > 0:
             for p_id in available_modes:
-                self.preset_data.append((p_id, KNOWN_BUILT_IN_PRESETS.get(p_id, f"preset_{p_id}"), None))
+                self.preset_data.append((p_id, self.known_presets.get(p_id, f"preset_{p_id}"), None))
         self.preset_data.extend(self.default_preset_data)
 
         custom_modes = package.find_param(8)

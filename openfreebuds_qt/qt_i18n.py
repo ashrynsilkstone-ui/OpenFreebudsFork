@@ -13,6 +13,9 @@ def get_anc_level_names():
 
 def get_eq_preset_names():
     return {
+        "equalizer_preset_pro4_standard": QApplication.translate("EqPresetName", "Standard"),
+        "equalizer_preset_pro4_balanced": QApplication.translate("EqPresetName", "Balanced"),
+        "equalizer_preset_pro4_classical": QApplication.translate("EqPresetName", "Classical"),
         "equalizer_preset_default": QApplication.translate("EqPresetName", "Default"),
         "equalizer_preset_hardbass": QApplication.translate("EqPresetName", "Bass-boost"),
         "equalizer_preset_treble": QApplication.translate("EqPresetName", "Treble-boost"),

@@ -1,6 +1,7 @@
 <div align="center">
 <img src="docs/logo.png" width="192px" alt="" />
 <h1>OpenFreebuds</h1>
+<p>This fork includes redesigned <a href="docs/LISTENING_UI.md">equalizer and noise-control pages, plus a Windows device-discovery fix</a>.</p>
 <p>Desktop application to manage wireless headphones from HUAWEI/Honor</p>
 <p>
 <img src="https://img.shields.io/github/v/release/melianmiko/openfreebuds" alt="Last release"/>

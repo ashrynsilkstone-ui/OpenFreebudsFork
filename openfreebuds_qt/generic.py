@@ -5,6 +5,18 @@ from openfreebuds_qt.utils.updater.service import OfbQtUpdaterService
 
 
 class IOfbMainWindow(QMainWindow):
+    def bring_to_front(self):
+        """Restore a minimized/hidden window, including after monitor changes."""
+        if self.isMinimized():
+            self.showNormal()
+        else:
+            self.show()
+        screens = QApplication.screens()
+        if screens and not any(self.frameGeometry().intersects(s.availableGeometry()) for s in screens):
+            self.move(screens[0].availableGeometry().center() - self.rect().center())
+        self.raise_()
+        self.activateWindow()
+
     async def boot(self):
         raise NotImplementedError("Not implemented")
 
